@@ -79,6 +79,7 @@ thead .nom{z-index:4}
 .carte p{color:var(--gris)}
 .carte .barre{margin:12px 0 0}
 .tel{max-width:480px;margin:auto}
+.tel.large{max-width:1100px}.toi th,.toi td{background:var(--vert2)}
 .tel .sem{display:flex;align-items:center;justify-content:space-between;margin:20px 0 10px}
 .proch{background:var(--vert);color:#fff;border-radius:12px;padding:18px;margin-top:14px}
 .proch strong{display:block;font-size:26px;line-height:1.25;margin:3px 0}
@@ -355,6 +356,16 @@ function vueEquipe(){
   <div class="cadre" style="max-height:none">${eq.map(e=>`<div class="ligne"><input value="${esc(e.nom)}" data-c="nom" data-e="${e.id}" aria-label="Nom"><select data-c="poste" data-e="${e.id}" aria-label="Poste de ${esc(e.nom)}">${mp.map(p=>`<option ${p==e.poste?"selected":""}>${p}</option>`).join("")}</select><input type="number" min="1" max="48" value="${e.contrat}" data-c="contrat" data-e="${e.id}" aria-label="Heures par semaine de ${esc(e.nom)}"><button class="b r" data-a="suppr" data-e="${e.id}">Retirer</button></div>`).join("")}</div>
   ${role=="patron"?'<p style="margin-top:24px"><button class="b" data-a="raz">Remettre la démo à zéro</button></p>':""}`;
 }
+// planning publié de son équipe, en lecture seule
+function vueMonEquipe(e){
+  const g=gi(e.poste),G=GROUPES[g],S=D.sem[sem],P=estPub(S?.publie,g)?S.publie:null,F=P?.["f"+g]||{};
+  const nav=`<div class="sem"><button class="b" data-a="sem" data-v="-7" aria-label="Semaine précédente">←</button><h3>${titreSem(sem)}</h3><button class="b" data-a="sem" data-v="7" aria-label="Semaine suivante">→</button></div>`;
+  if(!P)return nav+'<div class="carte"><p>Le planning de cette semaine n’est pas encore publié.</p></div>';
+  const cl=i=>`data-j class="${i==jourVu?"vu":""}`;
+  return nav+`<div class="jours">${J.map((j,i)=>`<button data-a="jour" data-v="${i}" aria-pressed="${i==jourVu}">${j}<br>${dt(plus(sem,i)).getDate()}</button>`).join("")}</div>
+  <div class="cadre"><table class="grille"><thead><tr><th class="nom">${G.postes.join(" et ")}</th>${J.map((j,i)=>`<th ${cl(i)} ${plus(sem,i)==auj?"auj":""}">${j} ${dt(plus(sem,i)).getDate()}${F[i]?`<small>${FERME[F[i]]}</small>`:""}</th>`).join("")}</tr></thead>
+  ${G.postes.map(p=>`<tbody>${G.postes.length>1?`<tr class="gr"><th class="nom" style="background:var(--vert2)" scope="rowgroup">${p}</th>${J.map((_,i)=>`<td ${cl(i)}"></td>`).join("")}</tr>`:""}${D.equipe.filter(x=>x.poste==p).map(x=>`<tr class="${x.id==e.id?"toi":""}"><th class="nom" scope="row"><b>${esc(x.nom)}${x.id==e.id?" (toi)":""}</b></th>${ligne(P,x.id).map((c,i)=>`<td ${cl(i)}"><div class="c">${cellule(c,F[i]=="tout")}</div></td>`).join("")}</tr>`).join("")}</tbody>`).join("")}</table></div>`;
+}
 function vueEmploye(){
   const e=emp(moi)||D.equipe[0];if(!e)return"<p>Ajoute d’abord un employé dans la vue patron.</p>";moi=e.id;
   const maintenant=new Date().getHours()*60+new Date().getMinutes();let pr=null;
@@ -362,9 +373,9 @@ function vueEmploye(){
     if(Array.isArray(c)){const x=c.find(x=>i||fin(x)>maintenant);if(x)pr={d,x,i}}}
   const G=gi(e.poste),P=estPub(D.sem[sem]?.publie,G)?D.sem[sem].publie:null,l=ligne(P,moi);
   const recu=D.demandes.filter(d=>d.etat=="collegue"&&d.avec==moi),mes=D.demandes.filter(d=>d.emp==moi).reverse();
-  return`<div class="tel"><label>Connecté en tant que <select data-c="moi">${D.equipe.map(x=>`<option value="${x.id}" ${x.id==moi?"selected":""}>${esc(x.nom)} (${x.poste})</option>`).join("")}</select></label>
-  <nav class="onglets" style="margin:16px 0 0">${[["planning","Mon planning"],["messages","Messages"]].map(([k,t])=>`<button data-a="ongletE" data-v="${k}" aria-current="${ongletE==k}">${t}${k=="messages"?bulleNb(D.messages.filter(m=>m.emp==moi&&dests(moi).includes(m.a)&&m.de=="chef"&&!m.lu).length):""}</button>`).join("")}</nav>
-  ${ongletE=="messages"?`<div class="carte" style="margin-top:14px">${dests(moi).length>1?`<p style="margin-bottom:8px">Écrire à :</p><div class="choix" style="grid-template-columns:1fr 1fr;margin-bottom:14px">${dests(moi).map(a=>`<button class="b" data-a="dest" data-v="${a}" aria-pressed="${a==destE}">${a=="resp"?"Responsable":"Patron"}${bulleNb(D.messages.filter(m=>m.emp==moi&&m.a==a&&m.de=="chef"&&!m.lu).length)}</button>`).join("")}</div>`:""}<h2>Le ${NOMCHEF[destE]}</h2>${destE=="patron"&&dests(moi).length>1?"<p>Le responsable ne voit pas ces messages.</p>":""}${discussion(moi,destE,"emp")}</div>${NOTE}</div>`:`
+  return`<div class="tel ${ongletE=="equipe"?"large":""}"><label>Connecté en tant que <select data-c="moi">${D.equipe.map(x=>`<option value="${x.id}" ${x.id==moi?"selected":""}>${esc(x.nom)} (${x.poste})</option>`).join("")}</select></label>
+  <nav class="onglets" style="margin:16px 0 0">${[["planning","Mon planning"],["equipe","Planning "+GROUPES[gi(e.poste)].nom.toLowerCase()],["messages","Messages"]].map(([k,t])=>`<button data-a="ongletE" data-v="${k}" aria-current="${ongletE==k}">${t}${k=="messages"?bulleNb(D.messages.filter(m=>m.emp==moi&&dests(moi).includes(m.a)&&m.de=="chef"&&!m.lu).length):""}</button>`).join("")}</nav>
+  ${ongletE=="messages"?`<div class="carte" style="margin-top:14px">${dests(moi).length>1?`<p style="margin-bottom:8px">Écrire à :</p><div class="choix" style="grid-template-columns:1fr 1fr;margin-bottom:14px">${dests(moi).map(a=>`<button class="b" data-a="dest" data-v="${a}" aria-pressed="${a==destE}">${a=="resp"?"Responsable":"Patron"}${bulleNb(D.messages.filter(m=>m.emp==moi&&m.a==a&&m.de=="chef"&&!m.lu).length)}</button>`).join("")}</div>`:""}<h2>Le ${NOMCHEF[destE]}</h2>${destE=="patron"&&dests(moi).length>1?"<p>Le responsable ne voit pas ces messages.</p>":""}${discussion(moi,destE,"emp")}</div>${NOTE}</div>`:ongletE=="equipe"?vueMonEquipe(e)+"</div>":`
   <div class="proch">${pr?`Prochain service<strong>${pr.i==0?"Aujourd’hui":pr.i==1?"Demain":JL[indexJour(pr.d)]+" "+fr(pr.d)}, ${court(pr.x)}</strong>${e.poste}`:"Aucun service publié à venir"}</div>
   ${recu.length?`<div class="bloc"><h2>On te demande</h2>${recu.map(d=>`<div class="carte"><h3>Remplacer ${nomDe(d.emp)} ?</h3><p>${JL[d.j]} ${fr(plus(d.sem,d.j))}, ${court(d.h)}</p><div class="barre"><button class="b p" data-a="rep" data-e="${d.id}" data-v="patron">Je prends</button><button class="b" data-a="rep" data-e="${d.id}" data-v="non">Je ne peux pas</button></div></div>`).join("")}</div>`:""}
   <div class="sem"><button class="b" data-a="sem" data-v="-7" aria-label="Semaine précédente">←</button><h3>${titreSem(sem)}</h3><button class="b" data-a="sem" data-v="7" aria-label="Semaine suivante">→</button></div>
