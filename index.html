@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Planning Chez Dakar (démo)</title>
+<style>
+:root{--encre:#15180f;--gris:#5b6154;--trait:#e2e5d9;--fond:#f8f9f3;--carte:#fff;--vert:#1b5e20;--vert2:#eaf3e4;--midi:#ffd75e;--midi-t:#3f2e00;--soir:#1d3a24;--soir-t:#fff;--conge:#e4e0ee;--conge-t:#443763;--alerte:#b71c1c;--machine:"Poppins","Trebuchet MS","Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--encre);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #171213;outline-offset:2px}
+h1,h2,h3,p{margin:0}
+h2{font:600 20px/1.3 var(--machine);letter-spacing:-.02em}
+h3{font-size:16px}
+.haut{background:#fff;color:var(--encre);position:relative;padding-bottom:32px!important;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;padding:12px 24px}
+.haut::after{content:"";position:absolute;inset:auto 0 0;height:20px;background:linear-gradient(135deg,#1b5e20 25%,transparent 25%) 0 0/20px 20px,linear-gradient(225deg,#1b5e20 25%,transparent 25%) 0 0/20px 20px,linear-gradient(45deg,#c62828 25%,transparent 25%) 0 0/20px 20px,linear-gradient(315deg,#c62828 25%,transparent 25%) 0 0/20px 20px,#fbc02d}
+.haut h1{margin-right:auto;font:400 14px var(--machine);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.haut h1 b{font:400 34px/1 "Arial Black",Impact,"Helvetica Neue",sans-serif;font-weight:900;letter-spacing:-.02em;color:var(--vert);text-transform:uppercase}.haut h1 b i{font-style:normal;color:#c62828}
+.haut small{color:var(--gris);font-size:12px}
+.role{display:flex;background:var(--vert);border-radius:99px;padding:3px}
+.role button{border:0;background:none;color:#fff;padding:7px 16px;border-radius:99px;min-height:38px}
+.role button[aria-pressed=true]{background:#fff;color:var(--vert);font-weight:600}
+main{max-width:1440px;margin:auto;padding:20px 24px 60px}
+.onglets{display:flex;gap:22px;border-bottom:1px solid var(--trait);margin-bottom:20px}
+.onglets button{background:none;border:0;border-bottom:3px solid transparent;padding:9px 0;color:var(--gris)}
+.onglets button[aria-current=true]{border-color:var(--vert);color:var(--encre);font-weight:600}
+.nb{background:var(--alerte);color:#fff;border-radius:10px;padding:1px 7px;font-size:12px;margin-left:5px}
+.barre{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.barre h2{margin:0 6px}
+.pousse{margin-left:auto}
+.b{border:1px solid #cfc0bf;background:#fff;border-radius:99px;padding:7px 14px;min-height:40px}
+.b:hover{background:var(--vert2)}
+.b.p{background:var(--vert);border-color:var(--vert);color:#fff;font-weight:600}
+.b.p:hover{background:#123f16}
+.b.r{color:var(--alerte)}
+.etat{font-size:13px;padding:3px 10px;border-radius:6px;background:var(--vert2);color:var(--vert)}
+.etat.non{background:#fff1c9;color:#5b4300}
+select,input{border:1px solid #cfc0bf;border-radius:8px;padding:7px 10px;background:#fff;min-height:40px}
+.legende{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--gris);margin-bottom:10px}
+.legende i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}
+.cadre{background:var(--carte);border:1px solid var(--trait);border-radius:10px;overflow:auto;max-height:74vh}
+table{border-collapse:separate;border-spacing:0;width:100%}
+th,td{border-bottom:1px solid var(--trait);text-align:left;font-weight:400}
+thead th{position:sticky;top:0;background:#fff;z-index:3;padding:9px 6px;font-size:13px;font-weight:600}
+thead th.auj{color:var(--vert);box-shadow:inset 0 -3px var(--vert)}
+.nom{position:sticky;left:0;background:#fff;z-index:2;padding:6px 12px;min-width:185px;border-right:1px solid var(--trait)}
+thead .nom{z-index:4}
+.nom b{font-weight:600;display:block}
+.nom span{font-size:12.5px;color:var(--gris)}
+.nom .al{color:var(--alerte);background:none;border:0;padding:0;font-size:12.5px;text-decoration:underline;text-align:left}
+.gr th{background:var(--vert2);padding:7px 12px;font-weight:600;color:var(--vert)}
+.gr td{background:var(--vert2);font-size:12.5px;padding:7px 6px;font-variant-numeric:tabular-nums;color:var(--encre)}
+.gr .man{background:var(--encre);color:#fff;border-radius:4px;padding:1px 6px;margin-left:-6px;font-weight:600}
+.c{width:100%;height:56px;min-width:98px;border:0;background:none;padding:3px;display:grid;grid-template-rows:1fr 1fr;gap:2px;border-radius:7px}
+.c:hover{background:var(--fond)}
+.c span{border-radius:5px;font-size:12.5px;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+.m{background:var(--midi);color:var(--midi-t)}
+.s{background:var(--soir);color:var(--soir-t)}
+.k{background:var(--conge);color:var(--conge-t)}
+.c .s{grid-row:2}.c .m{grid-row:1}
+.k.e{background:#cfe0f5;color:#1d3b66}.k.x{background:#ece7e6;color:var(--encre)}
+.clos{background:#f3f1f6}thead th button{border:0;background:none;font-weight:600;padding:2px 0;text-align:left;text-decoration:underline dotted;text-underline-offset:4px}thead th small{display:block;font-weight:400;color:var(--conge-t)}
+.c .plein,.c .k,.c .rep{grid-row:1/3}
+.c .rep{color:#75696a}
+.jours{display:none}
+.fils{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}.fils.seul{grid-template-columns:1fr;max-width:480px}
+.fil{display:grid;grid-template-columns:1fr auto;gap:2px 8px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--trait);background:#fff;padding:12px 14px}.fil:hover,.fil[aria-current=true]{background:var(--vert2)}
+.fil small{color:var(--gris)}.fil>span:not(.nb){color:var(--gris);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bulles{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow:auto;padding:14px 0}
+.bulle{max-width:82%;padding:9px 13px;border-radius:14px;background:#f0eae9;align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere}.bulle.moi{align-self:flex-end;background:var(--vert);color:#fff}.bulle small{display:block;font-size:12px;margin-top:2px}
+.ecrire{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}.ecrire textarea{font:inherit;color:inherit;border:1px solid #cfc0bf;border-radius:10px;padding:8px 10px;resize:vertical;min-width:0;width:100%}
+.vide{padding:50px 20px;text-align:center}
+.vide p{color:var(--gris);margin:6px 0 16px}
+.liste{display:grid;gap:10px;max-width:760px}
+.carte{background:#fff;border:1px solid var(--trait);border-radius:10px;padding:14px 16px}
+.carte p{color:var(--gris)}
+.carte .barre{margin:12px 0 0}
+.tel{max-width:480px;margin:auto}
+.tel .sem{display:flex;align-items:center;justify-content:space-between;margin:20px 0 10px}
+.proch{background:var(--vert);color:#fff;border-radius:12px;padding:18px;margin-top:14px}
+.proch strong{display:block;font-size:26px;line-height:1.25;margin:3px 0}
+.jour{display:grid;grid-template-columns:74px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--trait);align-items:center;min-height:58px}
+.jour>div:first-child{font-size:14px}
+.jour b{display:block}
+.jour .l{display:flex;flex-wrap:wrap;gap:6px}
+.jour .l span{padding:5px 10px;border-radius:6px;font-variant-numeric:tabular-nums}
+.auj>div:first-child{color:var(--vert);font-weight:650}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.bloc{margin-top:26px;display:grid;gap:10px}
+dialog{border:0;border-radius:14px;padding:22px;width:min(440px,calc(100vw - 24px));color:var(--encre)}
+dialog::backdrop{background:#1b0a0cb0}
+dialog form{display:grid;gap:14px}
+dialog label{display:grid;gap:4px;font-size:14px;color:var(--gris)}
+dialog label>*{color:var(--encre);font-size:15px}
+.choix{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.choix .b{padding:7px 2px;border-radius:10px}
+.choix button[aria-pressed=true]{background:var(--vert);color:#fff;border-color:var(--vert)}
+.err{color:var(--alerte)}
+.fin{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+pre{white-space:pre-wrap;background:var(--fond);padding:12px;border-radius:8px;font:inherit;margin:0}
+.ligne{display:grid;grid-template-columns:1fr 130px 110px auto;gap:8px;padding:8px 12px;border-bottom:1px solid var(--trait);align-items:center}
+.besoins{margin:12px 0 28px;max-height:none}.besoins th,.besoins td{padding:6px 10px}.besoins th{white-space:nowrap}.besoins input{width:64px}
+#info{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--encre);color:#fff;padding:11px 18px;border-radius:9px;max-width:calc(100vw - 24px)}
+#info:empty{display:none}
+@media(max-width:760px){
+ .fils{grid-template-columns:1fr}.fils .retour{display:inline-block}.fils.ouvert>.cadre{display:none}
+ .onglets{gap:11px;overflow-x:auto}.onglets button{font-size:13.5px;white-space:nowrap}.onglets .nb{padding:1px 5px;margin-left:3px;font-size:11px}
+ .haut{padding:12px 16px}.haut h1 b{font-size:28px}main{padding:14px 16px 60px}
+ .role{width:100%}.role button{flex:1;padding:7px 6px}
+ .barre .pousse{margin-left:0}
+ .jours{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:10px}
+ .jours button{border:1px solid var(--trait);background:#fff;border-radius:8px;padding:6px 0;font-size:12.5px;min-height:48px}
+ .jours button[aria-pressed=true]{background:var(--vert);color:#fff}
+ .cadre{max-height:none}
+ .grille [data-j]:not(.vu){display:none}
+ .nom{min-width:0;width:52%}
+ .ligne{grid-template-columns:1fr 1fr}
+}
+.pr{display:none}@media(min-width:761px){.retour{display:none}}
+.groupe{display:grid;gap:6px;border-top:1px solid var(--trait);padding-top:12px}.groupe p{color:var(--gris);font-size:14px}.groupe pre{font-size:14px}.groupe .b{text-decoration:none;text-align:center}
+.plus{background:#fff1c9;color:#5b4300!important;border-radius:4px;padding:1px 5px}.heures{max-height:none}.heures td,.heures thead th{padding:8px 12px;font-variant-numeric:tabular-nums;white-space:nowrap}.heures tfoot *{font-weight:650}
+@media print{
+ .heures tbody+tbody{break-before:auto!important}.heures td,.heures thead th{padding:2px 8px}
+ .pr{display:inline}thead th button{display:none}tbody+tbody{break-before:page}thead th{padding:4px 6px}thead th.auj{box-shadow:none}.gr td{font-size:10px;padding:3px 6px}.barre{margin-bottom:4px}.barre h2{font-size:16px}
+ @page{size:A4 landscape;margin:8mm}
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ body{background:#fff;font-size:11px}.haut,.onglets,.barre .b,.barre select,.jours,#info,.al{display:none!important}
+ main{padding:0;max-width:none}.cadre{overflow:visible;max-height:none;border:0}
+ .grille [data-j]{display:table-cell!important}.c{height:29px;padding:1px 3px;min-width:0}.c span{font-size:9.5px}.nom{min-width:0;width:auto;padding:2px 6px}tr{break-inside:avoid}thead th{position:static}.nom b{font-size:11px}.nom span{font-size:9px}
+}
+</style>
+</head>
+<body>
+<header class="haut"><h1><b>Chez <i>Dakar</i></b>Le planning<small>Démo proposée à Chez Dakar, employés fictifs</small></h1>
+<div class="role" role="group" aria-label="Changer de vue"><button data-a="role" data-v="patron">Patron</button><button data-a="role" data-v="resp">Responsable</button><button data-a="role" data-v="employe">Employé</button></div></header>
+<main id="app"></main>
+<dialog id="dlg" aria-label="Fenêtre"></dialog>
+<div id="info" role="status"></div>
+<script>
+/* ===== RÉGLAGES FACILES À CHANGER ===== */
+const PAUSE=30;        // minutes de repas retirées à chaque service...
+const PAUSE_DES=210;   // ...qui dure au moins 3h30
+// Majorations (convention hôtels-cafés-restaurants, à confirmer avec le comptable) : [de, à, %]
+const TAUX=[[35,39,10],[39,43,20],[43,99,50]];
+const HORAIRES={
+  Cuisine:{midi:["10:00","17:00"],soir:["16:00","23:30"],coupure:[["10:30","14:30"],["18:30","23:00"]]},
+  Plonge:{midi:["11:30","16:30"],soir:["18:00","23:30"],coupure:[["11:30","15:30"],["19:00","23:30"]]},
+  Salle:{midi:["11:00","15:30"],soir:["18:00","23:30"],coupure:[["11:00","15:00"],["18:30","23:30"]]}
+};
+// Fermetures habituelles (0 = lundi ... 6 = dimanche)
+const FERMETURES={6:"midi"};
+// Personnes nécessaires, du lundi au dimanche
+const BESOINS={
+  Cuisine:{midi:[2,2,2,2,3,2,0],soir:[3,3,3,3,4,4,3]},
+  Plonge:{midi:[0,0,0,0,1,1,0],soir:[1,1,1,1,2,2,1]},
+  Salle:{midi:[2,2,2,2,2,3,0],soir:[3,3,3,3,4,4,3]}
+};
+// Nom, heures du contrat, semaine type (M midi, S soir, C coupure, R repos)
+const EQUIPE={
+  Cuisine:[["Awa D.",39,"CCRCCCR"],["Modou N.",30,"MMMMMRR"],["Fatou S.",35,"SSRRSSS"],["Ibrahima F.",35,"RSSSSSR"],["Khady B.",35,"SRSSRSS"],["Cheikh M.",35,"RRCMCCS"]],
+  Plonge:[["Pape G.",30,"SSRRCCS"],["Aliou T.",20,"RRSSSSR"]],
+  Salle:[["Aminata S.",35,"CCRCCRS"],["Ousmane K.",39,"RCCRCCS"],["Mariama B.",25,"SRSSSSR"],["Serigne F.",20,"RRSRSCR"],["Coumba N.",35,"CRCCRCS"]]
+};
+// Groupes WhatsApp : nom, postes concernés, et qui les gère ("patron" ou "resp")
+const GROUPES=[{nom:"Cuisine",postes:["Cuisine","Plonge"],chef:"patron"},{nom:"Salle",postes:["Salle"],chef:"resp"}];
+/* ====================================== */
+const POSTES=Object.keys(HORAIRES),J=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"],JL=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
+const CLE="chez-dakar-demo-1",$=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const copie=o=>JSON.parse(JSON.stringify(o));
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const dt=s=>new Date(s+"T12:00:00");
+const plus=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return iso(d)};
+const lundi=s=>plus(s,-((dt(s).getDay()+6)%7));
+const auj=iso(new Date()),SEM0=lundi(auj);
+const fr=(s,o={day:"numeric",month:"long"})=>dt(s).toLocaleDateString("fr-FR",o);
+const titreSem=s=>"Du "+fr(s)+" au "+fr(plus(s,6));
+const indexJour=s=>(dt(s).getDay()+6)%7;
+const min=t=>{const[a,b]=t.split(":");return a*60+ +b};
+const fin=x=>min(x[1])<=min(x[0])?min(x[1])+1440:min(x[1]);
+const duree=c=>c=="ecole"?420:Array.isArray(c)?c.reduce((n,x)=>{const d=fin(x)-min(x[0]);return n+d-(d>=PAUSE_DES?PAUSE:0)},0):0;
+const travail=c=>Array.isArray(c)||c=="ecole"||c=="present";
+const lit=t=>({R:null,CP:"conge",E:"ecole",X:"present"})[t]!==undefined?({R:null,CP:"conge",E:"ecole",X:"present"})[t]:t.split("+").map(x=>x.split("-").map(h=>{const[a,b]=h.split(":");return a.padStart(2,"0")+":"+(b||"00")}));
+const ferme=(w,j,s)=>["tout",s].includes(w?.ferme?.[j]);
+const hm=n=>Math.floor(n/60)+"h"+(n%60?String(n%60).padStart(2,"0"):"");
+const court=x=>x[0].replace(/^0/,"").replace(":00","h").replace(":","h")+" - "+x[1].replace(/^0/,"").replace(":00","h").replace(":","h");
+const estMidi=x=>min(x[0])<870,estSoir=x=>fin(x)>1170;
+
+const emp=id=>D.equipe.find(x=>x.id==id);
+const ligne=(w,id)=>(w&&w[id])||Array(7).fill(null);
+
+const total=l=>l.reduce((n,c)=>n+duree(c),0);
+// minutes au-delà du contrat : complémentaires (temps partiel, jusqu'à 35 h) puis supplémentaires par taux
+function heuresSup(e,l){const t=total(l),c=e.contrat*60,entre=(a,b)=>Math.max(0,Math.min(t,b*60)-Math.max(c,a*60));
+  const taux=TAUX.map(([a,b])=>entre(a,b));return{t,comp:entre(0,35),taux,sup:taux.reduce((a,b)=>a+b,0)}}
+function vider(w,id,j,q){const l=ligne(w,id),c=l[j];if(!Array.isArray(c)||!q)return;
+  const n=q=="tout"?[]:c.filter(x=>q=="midi"?!estMidi(x):!estSoir(x));l[j]=n.length?n:null;w[id]=l}
+function depart(){
+  const e=[],type={};let id=1;
+  POSTES.forEach(p=>EQUIPE[p].forEach(([nom,contrat,t])=>{type[id]=t;e.push({id:id++,nom,poste:p,contrat})}));
+  const gen=ech=>{const w={ferme:copie(FERMETURES)};e.forEach(x=>{const H=HORAIRES[x.poste],V={M:[H.midi],S:[H.soir],C:H.coupure,R:null};
+    w[x.id]=[...type[ech[x.id]||x.id]].map(k=>copie(V[k]))});return w};
+  // la semaine suivante, deux binômes échangent leurs horaires
+  const a=gen({}),b=gen({3:5,5:3,9:13,13:9}),s1=plus(SEM0,7);
+  const d={equipe:e,besoins:copie(BESOINS),sem:{[SEM0]:{brouillon:a,publie:copie(a)},[s1]:{brouillon:b,publie:null}},demandes:[],messages:exemples(),n:1};
+  d.demandes.push({id:d.n++,type:"conge",emp:3,du:plus(s1,4),au:plus(s1,5),motif:"Mariage de ma sœur",etat:"patron"});
+  // un remplacement plausible déjà accepté par un collègue
+  D=d;
+  for(const x of e.filter(x=>x.poste=="Salle"))for(let j=6;j>3;j--){const c=a[x.id][j];if(!c||d.demandes.length>1)continue;
+    const k=c.length-1,r=remplacants(SEM0,x,j,k)[0];if(r)d.demandes.push({id:d.n++,type:"rempl",emp:x.id,avec:r.id,sem:SEM0,j,h:c[k],etat:"patron"})}
+  return d;
+}
+// a : discussion avec "patron" ou "resp" ; de : "emp" ou "chef" ; lu : par celui qui reçoit
+function exemples(){const h=n=>Date.now()-n*36e5;return[
+  {emp:2,a:"patron",de:"emp",t:"Bonjour, est-ce que je peux arriver 30 minutes plus tard samedi ?",le:h(26),lu:true},
+  {emp:2,a:"patron",de:"chef",t:"Bonjour, oui c’est bon pour samedi.",le:h(25),lu:false},
+  {emp:9,a:"resp",de:"emp",t:"Bonjour, je peux échanger mon service de dimanche avec Ousmane ?",le:h(5),lu:true},
+  {emp:9,a:"resp",de:"chef",t:"Oui, si Ousmane est d’accord. Fais la demande dans l’appli.",le:h(4),lu:false},
+  {emp:12,a:"resp",de:"emp",t:"Bonjour, il me manque un tablier pour demain soir.",le:h(2),lu:false},
+  {emp:3,a:"patron",de:"emp",t:"Bonjour, avez-vous vu ma demande de congé pour le mariage de ma sœur ?",le:h(3),lu:false}]}
+const NOMCHEF={patron:"patron",resp:"responsable"};
+const gi=p=>GROUPES.findIndex(g=>g.postes.includes(p)),chefDe=id=>GROUPES[gi(emp(id)?.poste)]?.chef||"patron";
+const mesPostes=()=>role=="resp"?GROUPES.filter(g=>g.chef=="resp").flatMap(g=>g.postes):POSTES;
+const dests=id=>chefDe(id)=="resp"?["resp","patron"]:["patron"];
+// Chaque groupe est publié séparément : publie["f0"], publie["f1"]... = fermetures connues de ce groupe
+const estPub=(P,g)=>!!P&&P["f"+g]!==undefined;
+const aJour=(S,g)=>estPub(S.publie,g)&&JSON.stringify(S.publie["f"+g])==JSON.stringify(S.brouillon.ferme||{})&&D.equipe.every(e=>gi(e.poste)!=g||JSON.stringify(ligne(S.publie,e.id))==JSON.stringify(ligne(S.brouillon,e.id)));
+function publie(S,g){const P=S.publie||={};D.equipe.filter(e=>gi(e.poste)==g).forEach(e=>P[e.id]=copie(ligne(S.brouillon,e.id)));P["f"+g]=copie(S.brouillon.ferme||{})}
+// met au format actuel une démo déjà ouverte avant l'arrivée du responsable
+function migre(){
+  for(const s in D.sem){const P=D.sem[s].publie;if(P&&!GROUPES.some((_,g)=>estPub(P,g))){GROUPES.forEach((_,g)=>P["f"+g]=copie(P.ferme||{}));delete P.ferme}}
+  D.messages??=exemples();
+  if(D.messages.some(m=>!m.a)){D.messages.forEach(m=>{m.a??="patron";if(m.de!="emp")m.de="chef"});D.messages.push(...exemples().filter(m=>m.a=="resp"&&emp(m.emp)))}}
+const FERME={"":"Ouvert",midi:"Fermé le midi",soir:"Fermé le soir",tout:"Fermé"};
+let D;
+try{D=JSON.parse(localStorage.getItem(CLE))}catch(e){}
+if(!D)D=depart();
+migre();
+let destE=null,ongletE="planning",conv=null,role="patron",onglet="planning",sem=SEM0,filtre="",jourVu=indexJour(auj),moi=(D.equipe[1]||D.equipe[0])?.id;
+const sauve=()=>{try{localStorage.setItem(CLE,JSON.stringify(D))}catch(e){}};
+const nomDe=id=>esc(emp(id)?.nom||"Ancien employé");
+
+function alertes(s,e,l){
+  const r=[],tot=l.reduce((n,c)=>n+duree(c),0);
+  if(tot>2880)r.push("Plus de 48 h dans la semaine ("+hm(tot)+")");
+  if(l.filter(travail).length>5)r.push("Moins de 2 jours de repos");
+  const av=ligne(D.sem[plus(s,-7)]?.brouillon,e.id)[6];
+  [av,...l].forEach((c,i,t)=>{const n=t[i+1];if(Array.isArray(c)&&Array.isArray(n)){
+    const repos=1440+Math.min(...n.map(x=>min(x[0])))-Math.max(...c.map(fin));
+    if(repos<660)r.push("Moins de 11 h de repos avant "+JL[i].toLowerCase())}});
+  return r;
+}
+function remplacants(s,e,j,k){
+  const w=D.sem[s].brouillon,x=ligne(w,e.id)[j]?.[k];if(!x)return[];
+  return D.equipe.filter(o=>{
+    if(o.id==e.id||o.poste!=e.poste)return false;
+    const l=copie(ligne(w,o.id)),c=l[j];
+    if(typeof c=="string"||ferme(w,j,estMidi(x)?"midi":"soir")||(c||[]).some(y=>min(y[0])<fin(x)&&min(x[0])<fin(y)))return false;
+    l[j]=[...(c||[]),x].sort((a,b)=>min(a[0])-min(b[0]));
+    return !alertes(s,o,l).length});
+}
+function info(t){$("#info").textContent=t;clearTimeout(info.t);info.t=setTimeout(()=>$("#info").textContent="",3500)}
+
+function cellule(c,clos){
+  if(c=="conge")return'<span class="k">CP</span>';
+  if(c=="ecole")return'<span class="k e">École</span>';
+  if(c=="present")return'<span class="k x">Présent</span>';
+  if(clos&&(!c||!c.length))return'<span class="rep">Fermé</span>';
+  if(!c||!c.length)return'<span class="rep">Repos</span>';
+  if(c.length==1&&estMidi(c[0])&&estSoir(c[0]))return`<span class="s plein">${court(c[0])}</span>`;
+  return c.map(x=>`<span class="${estMidi(x)?"m":"s"}">${court(x)}</span>`).join("");
+}
+function dessine(){
+  document.querySelectorAll(".role button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v==role));
+  const cadre=$(".cadre"),y=cadre?.scrollTop,x=cadre?.scrollLeft;
+  // les messages affichés à l’écran deviennent lus
+  const lire=(id,a,de)=>{let n=0;D.messages.forEach(m=>{if(m.emp==id&&m.a==a&&m.de==de&&!m.lu)n=m.lu=true});if(n)sauve()};
+  if(role=="employe"){if(!emp(moi))moi=D.equipe[0]?.id;if(!dests(moi).includes(destE))destE=dests(moi)[0];if(ongletE=="messages")lire(moi,destE,"chef")}else if(onglet=="messages"&&conv)lire(conv,role,"emp");
+  $("#app").innerHTML=role=="employe"?vueEmploye():vuePatron();
+  if($(".cadre")){$(".cadre").scrollTop=y||0;$(".cadre").scrollLeft=x||0}
+  const b=$(".bulles");if(b)b.scrollTop=b.scrollHeight;
+}
+function vuePatron(){
+  const nb=D.demandes.filter(d=>d.etat=="patron"&&chefDe(d.emp)==role).length;
+  const o=[["planning","Planning"],["demandes","Demandes"],["messages","Messages"],["heures","Heures"],["equipe","Équipe"]].map(([k,t])=>`<button data-a="onglet" data-v="${k}" aria-current="${onglet==k}">${t}${k=="demandes"?bulleNb(nb):k=="messages"?bulleNb(D.messages.filter(m=>m.a==role&&m.de=="emp"&&!m.lu).length):""}</button>`).join("");
+  return`<nav class="onglets">${o}</nav>`+({planning:vueGrille,demandes:vueDemandes,messages:vueMessages,heures:vueHeures,equipe:vueEquipe})[onglet]();
+}
+function vueGrille(){
+  const S=D.sem[sem],w=S?.brouillon;
+  const mp=mesPostes(),etat=!w?"":GROUPES.map((g,i)=>mp.includes(g.postes[0])?`<span class="etat ${aJour(S,i)?"":"non"}">${g.nom} : ${!estPub(S.publie,i)?"brouillon":aJour(S,i)?"publié":"modifications non publiées"}</span>`:"").join("");
+  let h=`<div class="barre"><button class="b" data-a="sem" data-v="-7" aria-label="Semaine précédente">←</button><button class="b" data-a="sem" data-v="7" aria-label="Semaine suivante">→</button><h2>${titreSem(sem)}</h2>${etat}
+  ${mp.length>1?`<select class="pousse" data-c="filtre" aria-label="Filtrer par poste"><option value="">Tous les postes</option>${mp.map(p=>`<option ${p==filtre?"selected":""}>${p}</option>`).join("")}</select>`:'<span class="pousse"></span>'}
+  ${w?`<button class="b" data-a="imprimer">Imprimer / PDF</button><button class="b" data-a="copier">Copier la semaine d’avant</button><button class="b p" data-a="publier">Publier</button>`:""}</div>`;
+  if(!w)return h+`<div class="cadre vide"><h3>Cette semaine est vide</h3><p>Repars d’une semaine existante, puis modifie seulement ce qui change.</p><button class="b p" data-a="copier">Copier la semaine d’avant</button> <button class="b" data-a="vierge">Partir de zéro</button></div>`;
+  h+=`<div class="legende"><span><i class="m"></i>Midi</span><span><i class="s"></i>Soir</span><span><i class="k"></i>CP</span><span><i class="k e"></i>École</span><span>Les deux remplis = coupure</span><span>Lignes vertes : présents / nécessaires. Repas de 30 min déjà déduits.</span></div>
+  <div class="jours">${J.map((j,i)=>`<button data-a="jour" data-v="${i}" aria-pressed="${i==jourVu}">${j}<br>${dt(plus(sem,i)).getDate()}</button>`).join("")}</div>
+  <div class="cadre"><table class="grille"><thead><tr><th class="nom">Employé</th>${J.map((j,i)=>`<th data-j class="${i==jourVu?"vu":""} ${plus(sem,i)==auj?"auj":""}">${role=="patron"?`<button data-a="fermer" data-v="${i}" aria-label="${JL[i]}, ouverture ou fermeture">${j} ${dt(plus(sem,i)).getDate()}</button>`:""}<span class="${role=="patron"?"pr":""}">${j} ${dt(plus(sem,i)).getDate()}</span>${w.ferme?.[i]?`<small>${FERME[w.ferme[i]]}</small>`:""}</th>`).join("")}</tr></thead>`;
+  for(const p of mp.filter(p=>!filtre||p==filtre)){
+    const g=D.equipe.filter(e=>e.poste==p);
+    h+=`<tbody><tr class="gr"><th class="nom" style="background:var(--vert2)" scope="rowgroup">${p} (${g.length})</th>${J.map((_,i)=>{
+      const cs=g.flatMap(e=>{const c=ligne(w,e.id)[i];return Array.isArray(c)?[c]:[]}),m=cs.filter(c=>c.some(estMidi)).length,s=cs.filter(c=>c.some(estSoir)).length,b=D.besoins[p];
+      const f=(t,n,v)=>ferme(w,i,t.toLowerCase())?t+" fermé":`<span class="${n<v?"man":""}">${t} ${n}/${v}</span>`;
+      return`<td data-j class="${i==jourVu?"vu":""}">${f("Midi",m,b.midi[i])}<br>${f("Soir",s,b.soir[i])}</td>`}).join("")}</tr>`;
+    for(const e of g){const l=ligne(w,e.id),al=alertes(sem,e,l),t=l.reduce((n,c)=>n+duree(c),0);
+      h+=`<tr><th class="nom" scope="row"><b>${esc(e.nom)}</b><span>${l.includes("present")&&!t?"Heures non comptées":hm(t)+" / "+e.contrat+"h"}</span>${t>e.contrat*60?` <span class="plus">+${hm(t-e.contrat*60)}</span>`:""}${al.length?` <button class="al" data-a="alerte" data-e="${e.id}">${al.length} alerte${al.length>1?"s":""}</button>`:""}</th>${l.map((c,i)=>`<td data-j class="${i==jourVu?"vu":""} ${w.ferme?.[i]=="tout"?"clos":""}"><button class="c" id="c${e.id}-${i}" data-a="cel" data-e="${e.id}" data-v="${i}" aria-label="${esc(e.nom)}, ${JL[i]}, modifier">${cellule(c,w.ferme?.[i]=="tout")}</button></td>`).join("")}</tr>`}
+    h+="</tbody>";
+  }
+  return h+"</table></div>";
+}
+function texteDemande(d){
+  return d.type=="conge"?`<h3>${nomDe(d.emp)} demande un congé</h3><p>Du ${fr(d.du)} au ${fr(d.au)}${d.motif?" : "+esc(d.motif):""}</p>`
+  :`<h3>${nomDe(d.avec)} remplace ${nomDe(d.emp)}</h3><p>${JL[d.j]} ${fr(plus(d.sem,d.j))}, ${court(d.h)}</p>`;
+}
+const ETATS={collegue:()=>"En attente du collègue",patron:d=>"En attente du "+NOMCHEF[chefDe(d.emp)],ok:()=>"Accepté",non:()=>"Refusé"};
+function vueDemandes(){
+  const v=D.demandes.filter(d=>role=="patron"||chefDe(d.emp)==role),a=v.filter(d=>d.etat=="patron"),b=v.filter(d=>d.etat!="patron").reverse(),autres=a.filter(d=>chefDe(d.emp)!=role);
+  const carte=d=>`<div class="carte">${texteDemande(d)}<div class="barre"><button class="b p" data-a="rep" data-e="${d.id}" data-v="ok">Accepter</button><button class="b" data-a="rep" data-e="${d.id}" data-v="non">Refuser</button></div></div>`;
+  return`<div class="liste"><h2>À traiter</h2>${a.filter(d=>chefDe(d.emp)==role).map(carte).join("")||'<p>Aucune demande en attente.</p>'}
+  ${autres.length?'<h2 style="margin-top:20px">En attente du responsable</h2>'+autres.map(carte).join(""):""}
+  ${b.length?`<h2 style="margin-top:20px">Autres demandes</h2>`+b.map(d=>`<div class="carte">${texteDemande(d)}<p><b>${ETATS[d.etat](d)}</b></p></div>`).join(""):""}</div>`;
+}
+const bulleNb=n=>n?`<span class="nb">${n}</span>`:"";
+const quand=t=>{const d=new Date(t),h=d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});return iso(d)==auj?h:fr(iso(d),{day:"numeric",month:"short"})+", "+h};
+const NOTE='<p style="margin-top:14px;color:var(--gris);font-size:13px">Démo : les messages restent sur cet appareil. Change de vue en haut pour voir la réponse arriver.</p>';
+function discussion(id,a,cote){
+  const l=D.messages.filter(m=>m.emp==id&&m.a==a);
+  return`<div class="bulles" tabindex="0" aria-label="Discussion">${l.map(m=>`<div class="bulle ${m.de==cote?"moi":""}">${esc(m.t)}<small>${quand(m.le)}</small></div>`).join("")||'<p>Aucun message. Écris le premier.</p>'}</div>
+  <form class="ecrire" data-f="message" data-e="${id}" data-v="${cote}" data-dest="${a}"><textarea name="t" rows="2" maxlength="1000" required aria-label="Ton message" placeholder="${cote=="emp"?"Écrire au "+NOMCHEF[a]:"Répondre"}"></textarea><button class="b p">Envoyer</button></form>`;
+}
+function vueMessages(){
+  const M=D.messages.filter(m=>m.a==role),ids=[...new Set(copie(M).reverse().map(m=>m.emp))];
+  if(!ids.length)return'<p>Aucun message pour le moment.</p>'+NOTE;
+  return`<div class="fils ${conv?"ouvert":""}"><div class="cadre">${ids.map(id=>{const l=M.filter(m=>m.emp==id),m=l[l.length-1];
+    return`<button class="fil" data-a="conv" data-v="${id}" aria-current="${id==conv}"><b>${nomDe(id)}</b><small>${quand(m.le)}</small><span>${m.de=="chef"?"Toi : ":""}${esc(m.t)}</span>${bulleNb(l.filter(x=>x.de=="emp"&&!x.lu).length)}</button>`}).join("")}</div>
+  ${conv?`<div class="carte"><button class="b retour" data-a="conv" data-v="">← Tous les messages</button><h2>${nomDe(conv)}</h2><p>${emp(conv)?.poste||""}</p>${discussion(conv,role,"chef")}</div>`:'<p>Choisis une personne pour lire et répondre.</p>'}</div>`+NOTE;
+}
+function vueHeures(){
+  const w=D.sem[sem]?.brouillon,nav=`<div class="barre"><button class="b" data-a="sem" data-v="-7" aria-label="Semaine précédente">←</button><button class="b" data-a="sem" data-v="7" aria-label="Semaine suivante">→</button><h2>${titreSem(sem)}</h2>${w?'<button class="b pousse" data-a="imprimer">Imprimer / PDF</button>':""}</div>`;
+  if(!w)return nav+'<div class="cadre vide"><h3>Pas de planning pour cette semaine</h3></div>';
+  const L=D.equipe.filter(e=>mesPostes().includes(e.poste)&&!ligne(w,e.id).includes("present")).map(e=>({e,...heuresSup(e,ligne(w,e.id))}));
+  const som=f=>L.reduce((n,x)=>n+f(x),0),v=n=>n?hm(n):"–",cols=x=>[v(x.comp),...x.taux.map(v)].map(y=>`<td>${y}</td>`).join("");
+  const nb=L.filter(x=>x.sup).length;
+  return nav+`<p style="margin-bottom:14px"><b>${hm(som(x=>x.sup))} supplémentaires</b> prévues cette semaine, pour ${nb} personne${nb>1?"s":""}.</p>
+  <div class="cadre heures"><table><thead><tr><th class="nom">Employé</th><th>Contrat</th><th>Prévu</th><th>Complém.</th>${TAUX.map(t=>`<th>Sup. +${t[2]} %</th>`).join("")}</tr></thead>
+  ${POSTES.map(p=>{const g=L.filter(x=>x.e.poste==p);return g.length?`<tbody><tr class="gr"><th class="nom" style="background:var(--vert2)">${p}</th><td colspan="6"></td></tr>${g.map(x=>`<tr><th class="nom" scope="row"><b>${esc(x.e.nom)}</b></th><td>${x.e.contrat}h</td><td>${hm(x.t)}</td>${cols(x)}</tr>`).join("")}</tbody>`:""}).join("")}
+  <tfoot><tr><th class="nom"><b>Total</b></th><td></td><td>${hm(som(x=>x.t))}</td>${cols({comp:som(x=>x.comp),taux:TAUX.map((_,i)=>som(x=>x.taux[i]))})}</tr></tfoot></table></div>
+  <p style="margin-top:12px;color:var(--gris);max-width:75ch">Calcul par semaine, au-delà du contrat de chacun. Les pauses repas sont déduites, l’école compte 7 h et les CP ne sont pas ajoutés. « Complém. » : heures d’un temps partiel jusqu’à 35 h. Estimation à faire valider par le comptable.</p>`;
+}
+function vueEquipe(){
+  const mp=mesPostes(),eq=D.equipe.filter(e=>mp.includes(e.poste));
+  return`<h2>Personnes nécessaires par service</h2><div class="cadre besoins"><table><thead><tr><th>Poste</th>${J.map(j=>`<th>${j}</th>`).join("")}</tr></thead>${mp.map(p=>["midi","soir"].map(q=>`<tr><th>${p}, ${q}</th>${J.map((j,i)=>`<td><input type="number" min="0" max="40" value="${D.besoins[p][q][i]}" data-c="besoin" data-p="${p}" data-s="${q}" data-j2="${i}" aria-label="${p}, ${q}, ${JL[i]}"></td>`).join("")}</tr>`).join("")).join("")}</table></div>
+  <div class="barre"><h2 style="margin-left:0">Équipe (${eq.length})</h2><button class="b p pousse" data-a="ajout">Ajouter un employé</button></div>
+  <div class="cadre" style="max-height:none">${eq.map(e=>`<div class="ligne"><input value="${esc(e.nom)}" data-c="nom" data-e="${e.id}" aria-label="Nom"><select data-c="poste" data-e="${e.id}" aria-label="Poste de ${esc(e.nom)}">${mp.map(p=>`<option ${p==e.poste?"selected":""}>${p}</option>`).join("")}</select><input type="number" min="1" max="48" value="${e.contrat}" data-c="contrat" data-e="${e.id}" aria-label="Heures par semaine de ${esc(e.nom)}"><button class="b r" data-a="suppr" data-e="${e.id}">Retirer</button></div>`).join("")}</div>
+  ${role=="patron"?'<p style="margin-top:24px"><button class="b" data-a="raz">Remettre la démo à zéro</button></p>':""}`;
+}
+function vueEmploye(){
+  const e=emp(moi)||D.equipe[0];if(!e)return"<p>Ajoute d’abord un employé dans la vue patron.</p>";moi=e.id;
+  const maintenant=new Date().getHours()*60+new Date().getMinutes();let pr=null;
+  for(let i=0;i<14&&!pr;i++){const d=plus(auj,i),c=ligne(D.sem[lundi(d)]?.publie,moi)[indexJour(d)];
+    if(Array.isArray(c)){const x=c.find(x=>i||fin(x)>maintenant);if(x)pr={d,x,i}}}
+  const G=gi(e.poste),P=estPub(D.sem[sem]?.publie,G)?D.sem[sem].publie:null,l=ligne(P,moi);
+  const recu=D.demandes.filter(d=>d.etat=="collegue"&&d.avec==moi),mes=D.demandes.filter(d=>d.emp==moi).reverse();
+  return`<div class="tel"><label>Connecté en tant que <select data-c="moi">${D.equipe.map(x=>`<option value="${x.id}" ${x.id==moi?"selected":""}>${esc(x.nom)} (${x.poste})</option>`).join("")}</select></label>
+  <nav class="onglets" style="margin:16px 0 0">${[["planning","Mon planning"],["messages","Messages"]].map(([k,t])=>`<button data-a="ongletE" data-v="${k}" aria-current="${ongletE==k}">${t}${k=="messages"?bulleNb(D.messages.filter(m=>m.emp==moi&&dests(moi).includes(m.a)&&m.de=="chef"&&!m.lu).length):""}</button>`).join("")}</nav>
+  ${ongletE=="messages"?`<div class="carte" style="margin-top:14px">${dests(moi).length>1?`<p style="margin-bottom:8px">Écrire à :</p><div class="choix" style="grid-template-columns:1fr 1fr;margin-bottom:14px">${dests(moi).map(a=>`<button class="b" data-a="dest" data-v="${a}" aria-pressed="${a==destE}">${a=="resp"?"Responsable":"Patron"}${bulleNb(D.messages.filter(m=>m.emp==moi&&m.a==a&&m.de=="chef"&&!m.lu).length)}</button>`).join("")}</div>`:""}<h2>Le ${NOMCHEF[destE]}</h2>${destE=="patron"&&dests(moi).length>1?"<p>Le responsable ne voit pas ces messages.</p>":""}${discussion(moi,destE,"emp")}</div>${NOTE}</div>`:`
+  <div class="proch">${pr?`Prochain service<strong>${pr.i==0?"Aujourd’hui":pr.i==1?"Demain":JL[indexJour(pr.d)]+" "+fr(pr.d)}, ${court(pr.x)}</strong>${e.poste}`:"Aucun service publié à venir"}</div>
+  ${recu.length?`<div class="bloc"><h2>On te demande</h2>${recu.map(d=>`<div class="carte"><h3>Remplacer ${nomDe(d.emp)} ?</h3><p>${JL[d.j]} ${fr(plus(d.sem,d.j))}, ${court(d.h)}</p><div class="barre"><button class="b p" data-a="rep" data-e="${d.id}" data-v="patron">Je prends</button><button class="b" data-a="rep" data-e="${d.id}" data-v="non">Je ne peux pas</button></div></div>`).join("")}</div>`:""}
+  <div class="sem"><button class="b" data-a="sem" data-v="-7" aria-label="Semaine précédente">←</button><h3>${titreSem(sem)}</h3><button class="b" data-a="sem" data-v="7" aria-label="Semaine suivante">→</button></div>
+  <div class="carte">${P?l.map((c,i)=>`<div class="jour ${plus(sem,i)==auj?"auj":""}"><div><b>${JL[i]}</b>${fr(plus(sem,i),{day:"numeric",month:"short"})}</div><div class="l">${cellule(c,P["f"+G]?.[i]=="tout")}</div></div>`).join("")+`<p style="padding-top:12px">Total : <b>${hm(l.reduce((n,c)=>n+duree(c),0))}</b></p>`:"<p>Le planning de cette semaine n’est pas encore publié.</p>"}</div>
+  <div class="deux"><button class="b" data-a="conge">Demander un congé</button><button class="b" data-a="rempl">Me faire remplacer</button></div>
+  ${mes.length?`<div class="bloc"><h2>Mes demandes</h2>${mes.map(d=>`<div class="carte"><h3>${d.type=="conge"?`Congé du ${fr(d.du)} au ${fr(d.au)}`:`${JL[d.j]} ${fr(plus(d.sem,d.j))}, remplacé par ${nomDe(d.avec)}`}</h3><p>${ETATS[d.etat](d)}</p></div>`).join("")}</div>`:""}</div>`}`;
+}
+
+/* PDF fabriqué dans le navigateur, une page par poste (A4 paysage) */
+const CP={"’":146,"‘":145,"“":147,"”":148,"–":150,"—":151,"œ":156,"Œ":140,"€":128};
+const ansi=t=>[...String(t)].map(c=>CP[c]?String.fromCharCode(CP[c]):c.charCodeAt(0)<256&&c.length==1?c:"?").join("");
+const LARG={" ":278,"-":333,"h":556,"/":278,"é":556,"É":667,"C":722,"P":667,"R":667,"F":611,"r":333,"s":500,"i":222,"t":278,"l":222,"m":833,"c":500};
+const largeur=(t,n)=>[...t].reduce((a,c)=>a+(LARG[c]||556),0)*n/1000;
+function pdfGroupe(g,s){
+  const w={...D.sem[s].publie,ferme:D.sem[s].publie["f"+GROUPES.indexOf(g)]},pages=[],L=842,H=595,X=28,N=150,C=(L-2*X-N)/7;
+  const col=h=>[1,3,5].map(i=>(parseInt(h.slice(i,i+2),16)/255).toFixed(3)).join(" ");
+  for(const p of g.postes){
+    const tous=D.equipe.filter(e=>e.poste==p);
+    for(let k=0;k<tous.length;k+=20){
+      const eq=tous.slice(k,k+20),o=[];
+      const rect=(x,y,l,h,c)=>o.push(`${col(c)} rg ${x.toFixed(1)} ${(H-y-h).toFixed(1)} ${l.toFixed(1)} ${h.toFixed(1)} re f`);
+      const txt=(t,x,y,n,c="#171213",gras,centre)=>o.push(`BT /F${gras?2:1} ${n} Tf ${col(c)} rg ${(centre?x-largeur(t,n)/2:x).toFixed(1)} ${(H-y).toFixed(1)} Td (${ansi(t).replace(/[\\()]/g,"\\$&")}) Tj ET`);
+      for(let i=0;i*7<L;i++)for(let j=0;j<2;j++){const v=(i%2==0)+(j==0);if(v)rect(i*7,j*7,7,7,v==2?"#1b5e20":i%2?"#fbc02d":"#c62828")}
+      txt("CHEZ",X,44,20,"#1b5e20",1);txt("DAKAR",X+64,44,20,"#c62828",1);txt("Planning "+p.toLowerCase()+", "+titreSem(s).toLowerCase(),X+154,43,14,"#171213",1);
+      const y0=58;rect(X,y0,L-2*X,28,"#eaf3e4");
+      J.forEach((j,i)=>{const x=X+N+C*(i+.5),f=w.ferme?.[i];txt(j+" "+dt(plus(s,i)).getDate(),x,y0+(f?13:18),10,"#171213",1,1);if(f)txt(FERME[f],x,y0+23,7,"#443763",0,1)});
+      const h=Math.min(32,(H-y0-28-34)/eq.length);
+      eq.forEach((e,r)=>{const y=y0+28+r*h,l=ligne(w,e.id),t=total(l);
+        rect(X,y+h-.6,L-2*X,.6,"#e8dedd");txt(e.nom.slice(0,24),X+6,y+h/2+3.5,10,"#171213",1);if(t)txt(hm(t),X+N-36,y+h/2+3.5,8.5,"#65595a");
+        l.forEach((c,i)=>{const x=X+N+C*i+2,b=C-4,m=x+b/2,plein=(t,f,k)=>{rect(x,y+2,b,h-4.6,f);txt(t,m,y+h/2+3,9,k,0,1)};
+          if(c=="conge")plein("CP","#e4e0ee","#443763");else if(c=="ecole")plein("École","#cfe0f5","#1d3b66");else if(c=="present")plein("Présent","#ece7e6","#171213");
+          else if(!c||!c.length)txt(w.ferme?.[i]=="tout"?"Fermé":"Repos",m,y+h/2+3,8.5,"#75696a",0,1);
+          else c.forEach(z=>{const midi=estMidi(z),q=(h-5)/2,yy=y+2+(midi?0:q+.6);rect(x,yy,b,q,midi?"#ffd75e":"#1d3a24");txt(court(z),m,yy+q/2+3,Math.min(9,q-2),midi?"#452f00":"#ffffff",0,1)})})});
+      txt("Jaune : midi. Vert foncé : soir. CP : congé payé. Heures de la semaine à côté du nom, repas déduits.",X,H-14,8,"#65595a");
+      pages.push(o.join("\n"))}
+  }
+  const obj=["<</Type/Catalog/Pages 2 0 R>>",`<</Type/Pages/Count ${pages.length}/Kids[${pages.map((_,i)=>5+2*i+" 0 R").join(" ")}]>>`,...["Helvetica","Helvetica-Bold"].map(f=>`<</Type/Font/Subtype/Type1/BaseFont/${f}/Encoding/WinAnsiEncoding>>`)];
+  pages.forEach((c,i)=>obj.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${L} ${H}]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>>>/Contents ${6+2*i} 0 R>>`,`<</Length ${c.length}>>stream\n${c}\nendstream`));
+  let d="%PDF-1.4\n";const pos=obj.map((x,i)=>{const n=d.length;d+=`${i+1} 0 obj\n${x}\nendobj\n`;return n}),xr=d.length;
+  d+=`xref\n0 ${obj.length+1}\n0000000000 65535 f \n${pos.map(n=>String(n).padStart(10,"0")+" 00000 n \n").join("")}trailer<</Size ${obj.length+1}/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`;
+  return new File([Uint8Array.from(d,c=>c.charCodeAt(0))],`Planning-${g.nom.toLowerCase()}-${s}.pdf`,{type:"application/pdf"});
+}
+function telecharge(f){const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+
+const dlg=$("#dlg");
+const ouvre=h=>{dlg.innerHTML=h;if(!dlg.open)dlg.showModal()};
+const pied=t=>`<p class="err" role="alert"></p><div class="fin"><button type="button" class="b" data-a="ferme">Annuler</button><button class="b p">${t}</button></div>`;
+const erreur=t=>{dlg.querySelector(".err").textContent=t};
+
+function editer(id,j){
+  const e=emp(id),H=HORAIRES[e.poste],c=ligne(D.sem[sem].brouillon,id)[j];
+  const T={repos:null,midi:[H.midi],soir:[H.soir],coupure:H.coupure,conge:"conge",ecole:"ecole",present:"present"};
+  const N={repos:"Repos",midi:"Midi",soir:"Soir",coupure:"Coupure",conge:"CP",ecole:"École",present:"Présent"};
+  let t=typeof c=="string"?c:!c?"repos":c.length>1?"coupure":estMidi(c[0])?"midi":"soir",v=copie(c);
+  const des=()=>{ouvre(`<form><h2>${esc(e.nom)}</h2><p>${JL[j]} ${fr(plus(sem,j))}, ${e.poste}</p><div class="choix">${Object.keys(N).map(k=>`<button type="button" class="b" data-t="${k}" aria-pressed="${k==t}">${N[k]}</button>`).join("")}</div>
+    ${Array.isArray(v)?v.map((x,i)=>`<div class="deux" style="margin:0"><label>${v.length>1?(i?"Soir : début":"Midi : début"):"Début"}<input type="time" required value="${x[0]}"></label><label>Fin<input type="time" required value="${x[1]}"></label></div>`).join(""):""}${pied("Enregistrer")}</form>`);
+    dlg.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{t=b.dataset.t;v=copie(T[t]);des();dlg.querySelector(`[data-t=${t}]`).focus()});
+    dlg.querySelector("form").onsubmit=ev=>{ev.preventDefault();
+      if(Array.isArray(v)){const i=[...dlg.querySelectorAll("input")].map(x=>x.value);v=v.map((_,k)=>[i[2*k],i[2*k+1]]);
+        if(v.some(x=>x[0]==x[1]))return erreur("Le début et la fin sont identiques.");
+        if(v.length>1&&min(v[1][0])<fin(v[0]))return erreur("Le service du soir commence avant la fin du midi.")}
+      const w=D.sem[sem].brouillon,l=ligne(w,id);if(Array.isArray(v)&&v.some(x=>(estMidi(x)&&ferme(w,j,"midi"))||(estSoir(x)&&ferme(w,j,"soir"))))return erreur("Le restaurant est fermé pour ce service.");l[j]=v;w[id]=l;sauve();dlg.close();dessine();$(`#c${id}-${j}`)?.focus();
+      const al=alertes(sem,e,l);if(al.length)info("Attention, "+e.nom+" : "+al[0])}};
+  des();
+}
+function repondre(id,v){
+  const d=D.demandes.find(x=>x.id==id);
+  if(v=="ok"){
+    if(d.type=="conge"){for(let s=d.du;s<=d.au;s=plus(s,1)){const S=D.sem[lundi(s)];if(!S)continue;
+      for(const w of[S.brouillon,S.publie])if(w){const l=ligne(w,d.emp);l[indexJour(s)]="conge";w[d.emp]=l}}}
+    else{const S=D.sem[d.sem],k=(ligne(S.brouillon,d.emp)[d.j]||[]),i=Array.isArray(k)?k.findIndex(x=>x+""==d.h+""):-1;
+      if(i<0||!emp(d.emp)||!remplacants(d.sem,emp(d.emp),d.j,i).some(o=>o.id==d.avec))return info("Impossible : le planning a changé depuis cette demande.");
+      for(const w of[S.brouillon,S.publie])if(w){const a=ligne(w,d.emp),b=ligne(w,d.avec);
+        a[d.j]=(a[d.j]||[]).filter(x=>x+""!=d.h+"");if(!a[d.j].length)a[d.j]=null;
+        b[d.j]=[...(b[d.j]||[]),d.h].sort((x,y)=>min(x[0])-min(y[0]));w[d.emp]=a;w[d.avec]=b}}
+  }
+  d.etat=v;sauve();dessine();info(v=="ok"?"Accepté, le planning est à jour.":v=="patron"?"Merci, le "+NOMCHEF[chefDe(d.emp)]+" doit maintenant valider.":"Demande refusée.");
+}
+const A={
+  role:v=>{role=v;sem=SEM0;conv=null;filtre="";dessine();scrollTo(0,0)},onglet:v=>{onglet=v;conv=null;dessine()},dest:v=>{destE=v;dessine()},ongletE:v=>{ongletE=v;dessine()},conv:v=>{conv=+v||null;dessine()},
+  sem:v=>{sem=plus(sem,+v);dessine()},jour:v=>{jourVu=+v;dessine()},
+  cel:(v,e)=>editer(+e,+v),ferme:()=>dlg.close(),rep:(v,e)=>repondre(+e,v),
+  alerte:(v,e)=>{const x=emp(e);ouvre(`<form method="dialog"><h2>${esc(x.nom)}</h2>${alertes(sem,x,ligne(D.sem[sem].brouillon,x.id)).map(t=>`<p>${t}</p>`).join("")}<div class="fin"><button class="b p">Fermer</button></div></form>`)},
+  vierge:()=>{D.sem[sem]={brouillon:{ferme:copie(FERMETURES)},publie:null};sauve();dessine()},
+  copier:()=>{const p=D.sem[plus(sem,-7)];if(!p)return info("La semaine d’avant est vide elle aussi.");
+    // seules les équipes choisies sont copiées ; les fermetures de la semaine restent
+    const fais=postes=>{const w=copie(D.sem[sem]?.brouillon||{ferme:FERMETURES}),eq=D.equipe.filter(e=>postes.includes(e.poste));
+      eq.forEach(e=>{w[e.id]=copie(ligne(p.brouillon,e.id)).map(c=>c=="conge"?null:c);for(const j in w.ferme)vider(w,e.id,+j,w.ferme[j])});
+      D.demandes.filter(d=>d.type=="conge"&&d.etat=="ok"&&eq.some(e=>e.id==d.emp)).forEach(d=>{for(let s=d.du;s<=d.au;s=plus(s,1))if(lundi(s)==sem){const l=ligne(w,d.emp);l[indexJour(s)]="conge";w[d.emp]=l}});
+      D.sem[sem]={brouillon:w,publie:D.sem[sem]?.publie||null};sauve();dlg.close();dessine();info("Semaine copiée.")};
+    if(!D.sem[sem])return fais(mesPostes());
+    ouvre(`<form><h2>Remplacer cette semaine ?</h2><p>Le planning affiché sera remplacé par celui de la semaine d’avant.</p>${role=="patron"?`<label>Équipe à remplacer<select>${GROUPES.map((g,i)=>`<option value="${i}">${g.postes.join(" et ")}</option>`).join("")}<option value="">Tout le restaurant</option></select></label>`:""}${pied("Remplacer")}</form>`);dlg.querySelector("form").onsubmit=e=>{e.preventDefault();const v=dlg.querySelector("select")?.value;fais(v?GROUPES[v].postes:mesPostes())}},
+  publier:v=>{const S=D.sem[sem];GROUPES.forEach((g,i)=>{if(v===undefined?g.chef==role:i==v)publie(S,i)});sauve();dessine();
+    const bloc=(g,i)=>!mesPostes().includes(g.postes[0])?"":`<div class="groupe"><h3>Groupe ${g.nom}</h3>`+(aJour(S,i)?`<p>PDF : ${g.postes.join(" et ").toLowerCase()}</p><button type="button" class="b p" data-a="envoyer" data-v="${i}">Envoyer le PDF au groupe ${g.nom}</button><button type="button" class="b" data-a="telecharger" data-v="${i}">Télécharger le PDF</button>`:`<p>Géré par le ${NOMCHEF[g.chef]}, pas encore publié.</p><button type="button" class="b" data-a="publier" data-v="${i}">Publier aussi : ${g.nom.toLowerCase()}</button>`)+"</div>";
+    ouvre(`<form method="dialog"><h2>Planning publié</h2><p>Envoie le PDF dans WhatsApp :</p>${GROUPES.map(bloc).join("")}<p id="aide" role="status"></p><div class="fin"><button class="b">Fermer</button></div></form>`)},
+  telecharger:v=>{telecharge(pdfGroupe(GROUPES[v],sem));$("#aide").textContent="PDF téléchargé."},
+  envoyer:async v=>{const g=GROUPES[v],f=pdfGroupe(g,sem);
+    if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name=="AbortError")return}}
+    telecharge(f);$("#aide").textContent=`PDF téléchargé. Ouvre WhatsApp et ajoute-le dans le groupe ${g.nom}.`},
+  imprimer:()=>print(),
+  fermer:v=>{const w=D.sem[sem].brouillon,q=w.ferme?.[v]||"";
+    ouvre(`<form><h2>${JL[v]} ${fr(plus(sem,+v))}</h2><label>Ouverture du restaurant<select>${Object.keys(FERME).map(k=>`<option value="${k}" ${k==q?"selected":""}>${FERME[k]}</option>`).join("")}</select></label><p>Les services prévus pendant une fermeture passent en repos.</p>${pied("Enregistrer")}</form>`);
+    dlg.querySelector("form").onsubmit=e=>{e.preventDefault();const k=dlg.querySelector("select").value;w.ferme={...w.ferme};if(k)w.ferme[v]=k;else delete w.ferme[v];
+      D.equipe.forEach(x=>vider(w,x.id,+v,k));sauve();dlg.close();dessine()}},
+  ajout:()=>{ouvre(`<form><h2>Ajouter un employé</h2><label>Nom<input name="nom" required maxlength="40"></label><label>Poste<select name="poste">${mesPostes().map(p=>`<option>${p}</option>`).join("")}</select></label><label>Heures par semaine<input name="contrat" type="number" min="1" max="48" value="39" required></label>${pied("Ajouter")}</form>`);
+    dlg.querySelector("form").onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),nom=f.get("nom").trim();if(!nom)return erreur("Indique un nom.");
+      D.equipe.push({id:Math.max(0,...D.equipe.map(x=>x.id))+1,nom,poste:f.get("poste"),contrat:+f.get("contrat")});sauve();dlg.close();dessine();info(nom+" a été ajouté.")}},
+  suppr:(v,e)=>{const x=emp(e);ouvre(`<form><h2>Retirer ${esc(x.nom)} ?</h2><p>Ses services et ses demandes seront aussi retirés.</p>${pied("Retirer")}</form>`);
+    dlg.querySelector("form").onsubmit=ev=>{ev.preventDefault();D.equipe=D.equipe.filter(y=>y!=x);D.demandes=D.demandes.filter(d=>d.emp!=x.id&&d.avec!=x.id);D.messages=D.messages.filter(m=>m.emp!=x.id);
+      for(const s in D.sem)for(const w of[D.sem[s].brouillon,D.sem[s].publie])if(w)delete w[x.id];sauve();dlg.close();dessine()}},
+  raz:()=>{ouvre(`<form><h2>Remettre à zéro ?</h2><p>Toutes les modifications faites dans la démo seront perdues.</p>${pied("Remettre à zéro")}</form>`);
+    dlg.querySelector("form").onsubmit=e=>{e.preventDefault();D=depart();migre();moi=D.equipe[1].id;sauve();dlg.close();onglet="planning";sem=SEM0;dessine()}},
+  conge:()=>{ouvre(`<form><h2>Demander un congé</h2><label>Premier jour<input type="date" name="du" min="${auj}" required></label><label>Dernier jour<input type="date" name="au" min="${auj}" required></label><label>Motif (facultatif)<input name="motif" maxlength="80"></label>${pied("Envoyer")}</form>`);
+    dlg.querySelector("form").onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);if(f.get("au")<f.get("du"))return erreur("Le dernier jour est avant le premier.");
+      D.demandes.push({id:D.n++,type:"conge",emp:moi,du:f.get("du"),au:f.get("au"),motif:f.get("motif").trim(),etat:"patron"});sauve();dlg.close();dessine();info("Demande envoyée au "+NOMCHEF[chefDe(moi)]+".")}},
+  rempl:()=>{const l=ligne(D.sem[sem]?.publie,moi),o=[];
+    l.forEach((c,j)=>{if(Array.isArray(c)&&plus(sem,j)>=auj)c.forEach(x=>{const k=(ligne(D.sem[sem].brouillon,moi)[j]||[]);const i=Array.isArray(k)?k.findIndex(y=>y+""==x+""):-1;if(i>=0)o.push([j,i,x])})});
+    if(!o.length)return info("Aucun service à venir cette semaine.");
+    ouvre(`<form><h2>Me faire remplacer</h2><label>Service<select name="s">${o.map(([j,,x],n)=>`<option value="${n}">${JL[j]}, ${court(x)}</option>`).join("")}</select></label><label>Collègue disponible<select name="avec"></select></label>${pied("Envoyer")}</form>`);
+    const s=dlg.querySelector("[name=s]"),a=dlg.querySelector("[name=avec]"),maj=()=>{const[j,i]=o[s.value],r=remplacants(sem,emp(moi),j,i);a.innerHTML=r.map(x=>`<option value="${x.id}">${esc(x.nom)}</option>`).join("");erreur(r.length?"":"Aucun collègue disponible pour ce service.")};
+    s.onchange=maj;maj();
+    dlg.querySelector("form").onsubmit=e=>{e.preventDefault();if(!a.value)return;const[j,,x]=o[s.value];
+      if(D.demandes.some(d=>d.type=="rempl"&&d.emp==moi&&d.sem==sem&&d.j==j&&d.h+""==x+""&&["collegue","patron"].includes(d.etat)))return erreur("Une demande est déjà en cours pour ce service.");
+      D.demandes.push({id:D.n++,type:"rempl",emp:moi,avec:+a.value,sem,j,h:x,etat:"collegue"});sauve();dlg.close();dessine();info("Demande envoyée à "+emp(a.value).nom+".")}}
+};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b)A[b.dataset.a](b.dataset.v,b.dataset.e)});
+document.addEventListener("submit",e=>{const f=e.target;if(f.dataset.f!="message")return;e.preventDefault();
+  const t=f.elements.t.value.trim();if(!t)return;
+  D.messages.push({emp:+f.dataset.e,a:f.dataset.dest,de:f.dataset.v,t,le:Date.now(),lu:false});sauve();dessine();$(".ecrire textarea").focus();info("Message envoyé.")});
+document.addEventListener("change",e=>{const t=e.target,c=t.dataset.c;if(!c)return;
+  if(c=="filtre"){filtre=t.value;return dessine()}
+  if(c=="moi"){moi=+t.value;destE=null;return dessine()}
+  if(c=="besoin")D.besoins[t.dataset.p][t.dataset.s][t.dataset.j2]=Math.max(0,+t.value||0);
+  else{const x=emp(t.dataset.e);if(c=="nom"){if(!t.value.trim()){t.value=x.nom;return}x.nom=t.value.trim()}else if(c=="contrat")x.contrat=Math.min(48,Math.max(1,+t.value||x.contrat));else x.poste=t.value}
+  sauve();info("Enregistré.")});
+dessine();
+</script>
+</body>
+</html>
